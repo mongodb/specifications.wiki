@@ -1,0 +1,90 @@
+============================
+Drop Methods for Database and Collection Types
+============================
+
+:Title: Drop Methods for Database and Collection Types
+:Authors: Kris Brandow
+:Status: Draft
+:Type: Note
+:Last Modified: March 26, 2018
+
+.. contents::
+-------------
+
+Abstract
+========
+There are various specifications that define database management APIs, but none of these specifications handle the
+dropping of a collection or a database. This note defines such an API.
+
+META
+====
+The keywords “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”, “SHOULD NOT”, “RECOMMENDED”, “MAY”, and “OPTIONAL” in this document are to be interpreted as described in `RFC 2119 <https://www.ietf.org/rfc/rfc2119.txt>`_.
+
+Specification
+=============
+This specification note is about guidance in the API interface for dropping collections and databases. It does not define implementation details and provides room and flexibility for the idioms and differences in language and frameworks.
+
+Terms
+-----
+MongoClient
+   Driver object representing a connection to MongoDB. This is the root object of a
+   driver’s API and MAY be named differently in some drivers.
+
+MongoCollection
+   Driver object representing a collection and the operations that can be performed on it.
+   MAY be named differently in some drivers.
+
+MongoDatabase
+   Driver object representing a database and the operations that can be performed on it.
+   MAY be named differently in some drivers.
+
+Error Code 26
+   Error Code 26 is the error returned from the database when a namespace is not found.
+
+Naming Deviations
+-----------------
+This specification defines names for methods. To the extent possible, drivers
+SHOULD use the defined names. However, where a driver or language’s naming
+conventions would conflict, drivers SHOULD honor their existing conventions. For
+example, a driver may use ``drop_databases`` instead of ``dropDatabases``.
+
+Driver Methods
+--------------
+If a driver already has a method to perform one of the listed tasks, there is no
+need to change it. Do not break backwards compatibility when adding new methods.
+
+Dropping Collections
+~~~~~~~~~~~~~~~~~~~~
+Drivers SHOULD implement a MongoCollection method that drops the collection from the database.
+This method SHOULD be called ``drop``, but MAY be named differently according to the rules of `Naming Deviations`_.
+Drivers SHOULD handle ``Error Code 26`` returned from running a command and SHOULD NOT throw an exception when this code
+is received.
+
+Drivers MAY implement a MongoDatabase method that drops a collection from the database. This method SHOULD be called
+``dropCollection``, but MAY be named differently according to the rules of `Naming Deviations`_.
+Drivers SHOULD handle ``Error Code 26`` returned from running a command and SHOULD NOT throw an exception when this code
+is received.
+
+Dropping Databases
+~~~~~~~~~~~~~~~~~~
+Drivers SHOULD implement a MongoDatabase method that drops the database. This method SHOULD be called ``drop``, but MAY
+be named differently according to the rules of `Naming Deviations`_. Drivers SHOULD handle ``Error Code 26`` returned from
+running a command and SHOULD NOT throw an exception when this code is received.
+
+Drivers MAY implement a MongoClient method that drops a database. This method SHOULD be called ``dropDatabase``, but MAY
+be named differently according to the rules of `Naming Deviations`_. Drivers SHOULD handle ``Error Code 26`` returned from
+running a command and SHOULD NOT throw an exception when this code is received.
+
+Test Plan
+=========
+TBD
+
+Motivation for Change
+=====================
+Although many database management APIs are defined, an API for dropping collections and database has not yet been defined.
+For new drivers that need to implement these methods, there is no reference for how to do this or how to handle errors
+returned from commands.
+
+Backwards Compatibility
+=======================
+There should be no backwards compatibility concerns.
